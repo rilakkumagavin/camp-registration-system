@@ -4,6 +4,8 @@
 
 這套系統由教師用 AI（ChatGPT／Codex）協作寫成，並另外整理成一份 **Prompt 重建包**。其他學校不需要原始碼，把重建包貼給 AI，就能建出自己的版本。
 
+🌐 **展示網站：https://rilakkumagavin.github.io/camp-registration-system/** （12 課建置地圖、AI 提示詞、錄取遞補模擬、逐檔原始碼）
+
 ## 這個 repo 有什麼
 
 | 資料夾 | 內容 |

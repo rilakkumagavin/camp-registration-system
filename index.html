@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>用 AI 打造營隊報名管理系統｜行政減量實驗室</title>
+<meta name="description" content="Google 試算表＋Apps Script 營隊報名、錄取、通知、取消遞補與名單輸出系統，附完整建置步驟與 AI Prompt 重建包。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><nav>
+<a class="brand" href="#"><span>✉</span> 行政減量實驗室</a>
+<a href="#impact">減量成效</a><a href="#map">建置地圖</a><a href="#lab">錄取模擬</a><a href="#kit">建置包</a>
+<a class="git" href="https://github.com/rilakkumagavin/camp-registration-system">GitHub ↗</a>
+</nav></header>
+<main>
+
+<section class="hero"><div>
+<small>✦　D 組｜行政減量　 /　 承辦人實作課</small>
+<h1>用 AI 打造<br><em>營隊報名管理系統</em></h1>
+<p>從一份空白 Google 試算表開始，把報名匯入、正備取分配、錄取通知、取消遞補與名單公告，整合成一組選單。跟著 12 課建出完整系統，或把 Prompt 交給 AI 重建屬於自己學校的版本。</p>
+<a class="primary" href="#lesson-1">開始第一課　→</a>
+<a class="outline" href="#lab">試玩錄取與遞補</a>
+<a class="outline" href="#kit">↓ 完整建置包</a>
+</div>
+<svg viewBox="0 0 540 400" role="img" aria-label="試算表名單上標示正取與備取，旁邊的信封自動寄出，背景是營隊帳篷">
+<ellipse cx="270" cy="362" rx="240" ry="16" fill="#c6d9f0"/>
+<g stroke="#21313f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M40 330 L110 210 L180 330 Z" fill="#ffb26b"/><path d="M110 210 L110 330" /><path d="M92 330 L110 280 L128 330 Z" fill="#7a4b2a"/>
+<path d="M110 210 L110 168" /><path d="M110 168 L146 180 L110 192 Z" fill="#ff7a7a"/>
+<g transform="rotate(3 300 200)">
+<rect x="190" y="60" width="230" height="280" rx="16" fill="#fff"/>
+<rect x="255" y="44" width="100" height="34" rx="10" fill="#ffcf5c"/>
+<g stroke-width="3">
+<path d="M214 112H396M214 158H396M214 204H396M214 250H396M214 296H396" stroke="#c9d5e2"/>
+</g>
+<g stroke="none" font-size="17" font-weight="bold" fill="#21313f">
+<text x="216" y="104">姓名　　　狀態</text>
+<text x="216" y="148">王O明</text><text x="216" y="194">李O華</text><text x="216" y="240">陳O安</text><text x="216" y="286">林O心</text>
+</g>
+<rect x="316" y="128" width="62" height="26" rx="13" fill="#d9f2df" stroke-width="2"/>
+<rect x="316" y="174" width="62" height="26" rx="13" fill="#d9f2df" stroke-width="2"/>
+<rect x="316" y="220" width="62" height="26" rx="13" fill="#dceafb" stroke-width="2"/>
+<rect x="316" y="266" width="62" height="26" rx="13" fill="#fff0c7" stroke-width="2"/>
+<g stroke="none" font-size="14" font-weight="bold"><text x="332" y="147" fill="#17663a">正取</text><text x="332" y="193" fill="#17663a">正取</text><text x="324" y="239" fill="#1f5fa8">遞補中</text><text x="332" y="285" fill="#7a5800">備取</text></g>
+</g>
+<g transform="rotate(-12 465 120)">
+<rect x="415" y="88" width="104" height="70" rx="8" fill="#fff6dc"/>
+<path d="M415 92 L467 128 L519 92" fill="none"/>
+</g>
+<path d="M392 112 q14-30 34-34 M380 136 q-2-10 6-18" fill="none" stroke="#1f5fa8" stroke-dasharray="6 8"/>
+<circle cx="458" cy="236" r="34" fill="#7fd19b"/><path d="M442 236 l11 11 21-23" fill="none" stroke="#fff" stroke-width="7"/>
+<path d="M500 40l6 15 14 5-14 6-6 16-6-16-14-6 14-5zM40 60l5 12 12 4-12 5-5 12-5-12-12-5 12-4z" fill="#ffcf5c"/>
+</g></svg>
+</section>
+
+<section id="impact" class="box">
+<small>三位一體　 /　 痛點 → 詠唱術 → 實證成效</small>
+<h2>從打電話通知，到一鍵寄送</h2>
+<div class="trio">
+<div><span class="n">痛</span><b>工作痛點</b>營隊報名後，承辦人逐筆分課、排正備取，再一通通打電話、寄信通知。家長取消時，要人工找下一位備取並聯絡，還要反覆核對重複報名。</div>
+<div><span class="n">詠</span><b>AI 減量詠唱術</b>用 ChatGPT／Codex 協作寫出 Apps Script 系統，並把需求整理成「Prompt 重建包」，包括完整規格、7 個階段、46 項驗收和功能檢核。別校交給 AI 就能重建。</div>
+<div><span class="n">效</span><b>實證成效</b><span class="big">90%</span><br>通知相關作業時間至少節省 90%（承辦人實際使用回饋）。錄取、遞補、名單都由系統產生並留下紀錄，承辦人只需核對後按下寄送。</div>
+</div>
+<div class="stats">
+<div><strong>31</strong>項選單功能</div>
+<div><strong>19</strong>個程式檔</div>
+<div><strong>46</strong>項驗收案例</div>
+<div><strong>9</strong>份建置 Prompt</div>
+</div>
+<h3>倫理與安全設計</h3>
+<ul class="sec">
+<li>🔒 公告名單自動遮罩姓名，只保留公開必要欄位</li>
+<li>🧪 預設測試寄信模式，測試信只寄給承辦人</li>
+<li>👤 錄取、通知都要人工核對後才寄送（Human-in-the-loop）</li>
+<li>⏹ 活動結束一鍵停用，所有寄信與遞補都會停止</li>
+<li>🧾 每封通知、每次取消遞補都留下紀錄，可以追查</li>
+<li>🤖 用 AI 建置時只提供規格和虛構資料，不上傳真實個資</li>
+</ul>
+</section>
+
+<section id="map"><div class="row"><h2>建置地圖</h2><span class="tag" id="progress"></span></div><div id="cards"></div></section>
+<article id="lesson" class="box"></article>
+
+<section id="lab" class="box">
+<small>互動體驗　 /　 虛構資料・不寫入任何試算表</small>
+<h2>試玩錄取分配與取消遞補</h2>
+<p>以下是一門正取 4 名的課程，報名資料都是虛構的。依系統規則「活動地點學校 → 優先區域 → 報名時間」，並檢查年級門檻（三年級以上）。先按「分配錄取」，再讓一位正取取消，看看備取如何自動遞補，以及系統產生的通知內容。</p>
+<div class="demo">
+<div class="panel">
+<div class="row"><b>創意玩木作（地點：青溪國小｜優先區域：桃園區）</b></div>
+<table><thead><tr><th>順位</th><th>姓名</th><th>學校</th><th>區域</th><th>年級</th><th>報名時間</th><th>狀態</th></tr></thead><tbody id="tbl"></tbody></table>
+</div>
+<div class="panel">
+<button class="primary" id="assign">④ 分配錄取</button>
+<div style="margin-top:8px"><label>取消：<select id="cancelSel"></select></label> <button id="cancel">⑤ 家長取消</button></div>
+<div><button id="yes">遞補回覆：願意</button><button id="no">遞補回覆：放棄</button></div>
+<button id="reset">重設</button>
+<h3 style="margin-top:14px">處理紀錄</h3><div id="log"></div>
+<div id="mail" hidden></div>
+</div>
+</div>
+</section>
+
+<section id="kit" class="box">
+<small>APP VERSION 0.2.8　 /　 D 組・行政減量</small>
+<h2>建置自己的營隊報名管理系統</h2>
+<p>路線 A：把 <code>src/</code> 的 19 個檔案裝進試算表的 Apps Script，大約 30 分鐘就能上線。路線 B：把 Prompt 重建包交給 AI，依自己學校的規則重建。原校的聯絡資料、表單網址與雲端 ID 都已移除。</p>
+<a class="primary" href="https://github.com/rilakkumagavin/camp-registration-system/archive/refs/heads/main.zip">↓ 完整建置包（ZIP）</a>
+<a class="btn" href="https://github.com/rilakkumagavin/camp-registration-system/blob/main/docs/00_完整建置指南.md">完整建置指南</a>
+<a class="btn" href="https://github.com/rilakkumagavin/camp-registration-system/tree/main/prompts">Prompt 重建包</a>
+<a class="btn" href="https://github.com/rilakkumagavin/camp-registration-system/tree/main/templates">CSV 範本</a>
+<a class="btn" href="https://github.com/rilakkumagavin/camp-registration-system/tree/main/evidence">驗收證據</a>
+<div id="source"><h3>逐檔複製到 Apps Script</h3>
+<label>程式檔案 <select id="file"></select></label> <button id="copyfile">複製整份檔案</button>
+<pre tabindex="0" id="code">載入中…</pre></div>
+</section>
+
+</main>
+<footer>行政減量實驗室　 /　 營隊報名管理系統　 ·　 學習進度只存在這個瀏覽器</footer>
+<script src="lessons.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
