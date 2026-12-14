@@ -8,10 +8,11 @@
 
 | 資料夾 | 內容 |
 |---|---|
+| [`docs/00_完整建置指南.md`](docs/00_完整建置指南.md) | **從零建出完整系統**：直接部署原始碼（含報名表單題目、授權、設定），或用 AI 依 Prompt 重建 |
 | [`docs/01_系統操作步驟.md`](docs/01_系統操作步驟.md) | 現行系統（v0.2.8）從安裝到活動結束的操作步驟，對應試算表「營隊報名管理」選單 |
 | [`docs/02_建置Prompt步驟.md`](docs/02_建置Prompt步驟.md) | 用 AI 從零重建本系統的逐步做法：要貼哪份 Prompt、何時續作、怎麼驗收 |
 | [`docs/03_行政減量與資安設計.md`](docs/03_行政減量與資安設計.md) | 減少了哪些人工作業，以及個資保護與人工把關機制 |
-| [`prompts/`](prompts/) | Prompt 重建包：完整建置 Prompt、分階段 Prompt、資料規格、操作手冊、驗收案例、功能盤點、網站與回歸補充 Prompt |
+| [`prompts/`](prompts/) | Prompt 重建包：完整建置 Prompt、分階段 Prompt、資料規格、操作手冊、驗收案例、功能盤點、網站與回歸補充 Prompt，以及功能完整性檢核 Prompt（09） |
 | [`templates/`](templates/) | 可匯入試算表的 CSV 範本（全部是虛構資料） |
 | [`src/`](src/) | 現行系統 Apps Script 原始碼（個人聯絡資料與表單網址已清空，請填自己的） |
 | [`evidence/`](evidence/) | 用 Prompt 重建時的 46 項驗收追蹤、Prompt 與驗證對照、實測畫面 |
@@ -26,6 +27,8 @@
 - **系統檢查與自動測試**：可以一鍵檢查、自動修正欄位，也能在測試取消遞補後還原資料。
 
 ## 快速開始
+
+完整步驟見 [`docs/00_完整建置指南.md`](docs/00_完整建置指南.md)，以下是精簡版。
 
 1. 建立新的 Google 試算表，開啟「擴充功能 → Apps Script」。
 2. 把 `src/` 內所有 `.js` 檔（改名為 `.gs` 或直接貼上）與 `appsscript.json` 放進專案。也可以用 [clasp](https://github.com/google/clasp) 推送。
