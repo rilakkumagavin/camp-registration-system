@@ -43,6 +43,8 @@ function isSystemSheet(sheetName) {
   if (/^公告用名單/.test(sheetName)) return true;
   if (/^學校用名單/.test(sheetName)) return true;
   if (/^匯入表/.test(sheetName)) return true;
+  if (/^舊(取消報名|遞補確認)表單回應/.test(sheetName)) return true;
+  if (sheetName === '表單連結' || sheetName === '自動測試紀錄' || sheetName === '報名表單回應') return true;
   return false;
 }
 

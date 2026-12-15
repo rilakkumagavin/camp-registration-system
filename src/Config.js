@@ -1,6 +1,6 @@
-const PROJECT_VERSION = '0.2.8';
-const PROJECT_RELEASE_DATE = '2026-05-11';
-const PROJECT_VERSION_NOTE = '新增自動資料測試、流程測試與自動修正功能。';
+const PROJECT_VERSION = '0.2.9';
+const PROJECT_RELEASE_DATE = '2026-12-15';
+const PROJECT_VERSION_NOTE = '修正：建立取消/遞補表單時誤把營隊工作表改名隱藏；測試發信模式下自動遞補不再實際寄信；自動測試暫時啟用活動並還原；取消測試身分證後五碼；建立測試資料欄位對齊。';
 
 const SHEET_NAMES = {
   SETTINGS: '系統設定',

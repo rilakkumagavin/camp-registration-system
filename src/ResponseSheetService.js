@@ -39,16 +39,37 @@ function renameManagementFormResponseSheets() {
 function detectManagementResponseSheetKind_(sheet) {
   if (sheet.getLastRow() < 1 || sheet.getLastColumn() < 1) return '';
   if (isArchivedManagementResponseSheet_(sheet)) return '';
+  if (!isFormResponseSheetCandidate_(sheet)) return '';
   const name = normalizeResponseText_(sheet.getName());
   const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0]
     .map(normalizeResponseText_);
   const headerText = headers.join('|');
+  // 報名表單（含年級欄）不是取消／遞補確認表單
+  if (headerText.indexOf('\u5e74\u7d1a') !== -1) return '';
 
   if (name.indexOf('\u905e\u88dc') !== -1 || name.indexOf('\u78ba\u8a8d') !== -1) return 'confirm';
   if (name.indexOf('\u53d6\u6d88') !== -1) return 'cancel';
   if (headerText.indexOf('\u662f\u5426\u9858\u610f\u53c3\u52a0') !== -1) return 'confirm';
   if (headerText.indexOf('\u5bb6\u9577\u59d3\u540d') !== -1 || headerText.indexOf('\u5bb6\u9577\u96fb\u8a71') !== -1) return 'cancel';
   return '';
+}
+
+// 只把「真正的表單回應分頁」納入整理：
+// 已是目標名稱、名稱為 Google 表單預設回應分頁（表單回覆 N／Form Responses N），或已連結表單者。
+// 營隊工作表、取消紀錄、報名表單回應等分頁雖含「家長姓名」或「取消」字樣，也不可被改名或隱藏。
+function isFormResponseSheetCandidate_(sheet) {
+  const rawName = sheet.getName();
+  if (rawName === '\u53d6\u6d88\u5831\u540d\u8868\u55ae\u56de\u61c9' || rawName === '\u905e\u88dc\u78ba\u8a8d\u8868\u55ae\u56de\u61c9') return true;
+  if (isSystemSheet(rawName)) return false;
+  const courseSheetNames = getCourseRecords_().map(function(course) { return course.sheetName; });
+  if (courseSheetNames.indexOf(rawName) !== -1) return false;
+  const name = normalizeResponseText_(rawName);
+  if (/^(\u8868\u55ae\u56de\u8986|\u8868\u55ae\u56de\u61c9|FormResponses|Form_Responses)/i.test(name)) return true;
+  try {
+    return Boolean(sheet.getFormUrl());
+  } catch (error) {
+    return false;
+  }
 }
 
 function renameSheetPreservingExisting_(sheet, targetName) {

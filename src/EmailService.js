@@ -115,6 +115,13 @@ function sendAdmissionMailReviewOfficial() {
     const body = row[indexes.body - 1];
     const campSheetName = row[indexes.campSheetName - 1];
     const rowIndex = Number(row[indexes.rowIndex - 1]);
+    // 產生測試發送區後若學生狀態已改變（例如家長取消、遞補），不可再寄出舊內容
+    const statusChange = getAdmissionStatusChange_(campSheetName, rowIndex, email, indexes.admissionStatus ? row[indexes.admissionStatus - 1] : '');
+    if (statusChange) {
+      sheet.getRange(index + 2, indexes.officialStatus).setValue('未寄出：' + statusChange + '，請重新產生測試發送區');
+      appendMailLog({sentAt: new Date(), campName: campSheetName, studentName: row[indexes.studentName - 1], email: email, type: row[indexes.notificationType - 1], status: '略過', error: statusChange});
+      return;
+    }
     const result = isValidEmail(email)
       ? sendEmailViaConfiguredSender_(email, subject, body)
       : {ok: false, error: 'Email 空白或格式錯誤'};
@@ -139,11 +146,26 @@ function getMailReviewIndexes_(headers) {
     studentName: getColumnIndexByAliases(headers, HEADER_ALIASES.studentName),
     email: getColumnIndexByAliases(headers, HEADER_ALIASES.email),
     notificationType: getColumnIndexByAliases(headers, ['通知類型']),
+    admissionStatus: getColumnIndexByAliases(headers, ['錄取狀態']),
     testStatus: getColumnIndexByAliases(headers, ['測試寄送狀態']),
     officialStatus: getColumnIndexByAliases(headers, ['正式寄送狀態']),
     subject: getColumnIndexByAliases(headers, ['主旨']),
     body: getColumnIndexByAliases(headers, ['內容'])
   };
+}
+
+function getAdmissionStatusChange_(campSheetName, rowIndex, email, reviewStatus) {
+  const campSheet = getSs().getSheetByName(campSheetName);
+  if (!campSheet || !rowIndex || rowIndex < 2 || rowIndex > campSheet.getLastRow()) return '找不到原報名資料列';
+  const headers = getHeaders(campSheet);
+  const row = campSheet.getRange(rowIndex, 1, 1, campSheet.getLastColumn()).getValues()[0];
+  const emailCol = getColumnIndexByAliases(headers, HEADER_ALIASES.email);
+  const statusCol = getColumnIndexByAliases(headers, HEADER_ALIASES.status);
+  if (emailCol && String(row[emailCol - 1] || '').trim() !== String(email || '').trim()) return '資料列已變動';
+  if (!statusCol || !reviewStatus) return '';
+  const current = normalizeStatus(row[statusCol - 1]);
+  if (current !== normalizeStatus(reviewStatus)) return '目前狀態為「' + current + '」';
+  return '';
 }
 
 function markAdmissionNoticeSent_(campSheetName, rowIndex) {
@@ -215,7 +237,7 @@ function sendOneEmail_(campSheetName, rowIndex, notificationType) {
   }
 }
 
-function sendWaitlistSuccessNotificationForRow_(campSheetName, rowIndex) {
+function sendWaitlistSuccessNotificationForRow_(campSheetName, rowIndex, forceSend) {
   requireActivityEnabled_();
   const sheet = getSs().getSheetByName(campSheetName);
   if (!sheet || !rowIndex) return false;
@@ -229,6 +251,14 @@ function sendWaitlistSuccessNotificationForRow_(campSheetName, rowIndex) {
   const email = emailCol ? String(row[emailCol - 1] || '').trim() : '';
   const course = getCourseBySheetName_(sheet.getName()) || {sheetName: sheet.getName(), courseName: sheet.getName(), date: '', location: '', classroom: ''};
   const message = buildEmailMessage_('備取成功通知', studentName, course, STATUS.PROMOTED);
+  // 自動遞補（取消表單觸發、自動測試）在測試發信模式下只記錄不寄出，
+  // 待承辦人關閉測試模式後以「⑥-4 正式發送備取成功通知」補寄。
+  if (!forceSend && isEmailTestMode_()) {
+    Logger.log('[測試模式不寄送] ' + email + ' / ' + message.subject);
+    sheet.getRange(rowIndex, successNoticeCol).setValue('測試模式未寄出');
+    appendMailLog({sentAt: new Date(), campName: sheet.getName(), studentName: studentName, email: email, type: '備取成功通知', status: '測試模式'});
+    return true;
+  }
   const result = isValidEmail(email)
     ? sendEmailViaConfiguredSender_(email, message.subject, message.body)
     : {ok: false, error: 'Email 空白或格式錯誤'};
@@ -270,7 +300,7 @@ function sendWaitlistSuccessNotificationsOfficial() {
       if (String(row[successNoticeCol - 1] || '').trim() === '已寄出') return;
 
       const rowIndex = index + 2;
-      if (sendWaitlistSuccessNotificationForRow_(sheet.getName(), rowIndex)) sent++;
+      if (sendWaitlistSuccessNotificationForRow_(sheet.getName(), rowIndex, true)) sent++;
     });
   });
   SpreadsheetApp.getActive().toast('備取成功通知已寄出：' + sent + ' 筆。');

@@ -1,10 +1,46 @@
 function createSampleData() {
   setupSystemSheets();
   const summary = getSummarySheet_();
+  ensureHeaders(summary, SUMMARY_HEADERS);
+  const headers = getHeaders(summary);
   if (summary.getLastRow() < 2) {
     appendRows(summary, [
-      [1, '1富岡國小', new Date('2026-07-01'), '創客夏令營-木作課程(動手玩創意)', '富岡國小', '', '自然教室', 2, 1, true, '木作', '測試資料'],
-      [2, '2蚵間國小', new Date('2026-07-02'), '創客夏令營-Microbit 與初階遊戲設計', '蚵間國小', '', '電腦教室', 2, 1, true, 'Microbit', '測試資料']
+      buildSummaryRow_(headers, {
+        serial: 1,
+        sheetName: '1富岡國小',
+        date: new Date('2026-07-01'),
+        courseName: '創客夏令營-木作課程(動手玩創意)',
+        courseCategory: '測試資料',
+        location: '富岡國小',
+        activityLocation: '富岡國小',
+        classroom: '自然教室',
+        acceptedQuota: 2,
+        waitlistQuota: 1,
+        isOpen: true,
+        keyword: '木作',
+        audience: '國小3-6年級學生',
+        contact: '承辦學校聯絡電話',
+        organizerSchool: '富岡國小',
+        note: '測試資料'
+      }),
+      buildSummaryRow_(headers, {
+        serial: 2,
+        sheetName: '2蚵間國小',
+        date: new Date('2026-07-02'),
+        courseName: '創客夏令營-Microbit 與初階遊戲設計',
+        courseCategory: '測試資料',
+        location: '蚵間國小',
+        activityLocation: '蚵間國小',
+        classroom: '電腦教室',
+        acceptedQuota: 2,
+        waitlistQuota: 1,
+        isOpen: true,
+        keyword: 'Microbit',
+        audience: '國小3-6年級學生',
+        contact: '承辦學校聯絡電話',
+        organizerSchool: '蚵間國小',
+        note: '測試資料'
+      })
     ]);
   }
   createCampSheets();

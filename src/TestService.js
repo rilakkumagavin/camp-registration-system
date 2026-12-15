@@ -32,7 +32,9 @@ function autoFixSystemIssues() {
 function runAutomatedSystemTest() {
   const results = [];
   const originalEmailTestMode = getSetting('emailTestMode', 'TRUE');
+  const originalActivityEnabled = getSetting('activityEnabled', 'FALSE');
   setSetting_('emailTestMode', 'TRUE', '\u81ea\u52d5\u6e2c\u8a66\u671f\u9593\u907f\u514d\u5be6\u969b\u5bc4\u4fe1');
+  setSetting_('activityEnabled', 'TRUE', '\u81ea\u52d5\u6e2c\u8a66\u671f\u9593\u66ab\u6642\u555f\u7528\u6d3b\u52d5\u6d41\u7a0b');
 
   try {
     autoFixSystemIssues();
@@ -72,6 +74,7 @@ function runAutomatedSystemTest() {
   } finally {
     cleanupAutomatedTestArtifacts_();
     setSetting_('emailTestMode', originalEmailTestMode, '\u5df2\u9084\u539f\u81ea\u52d5\u6e2c\u8a66\u524d\u8a2d\u5b9a');
+    setSetting_('activityEnabled', originalActivityEnabled, '\u5df2\u9084\u539f\u81ea\u52d5\u6e2c\u8a66\u524d\u8a2d\u5b9a');
   }
 
   try {
@@ -90,7 +93,9 @@ function runAutomatedSystemTest() {
 function runCancellationPromotionTestAndRestore() {
   const results = [];
   const originalEmailTestMode = getSetting('emailTestMode', 'TRUE');
+  const originalActivityEnabled = getSetting('activityEnabled', 'FALSE');
   setSetting_('emailTestMode', 'TRUE', '取消遞補自動測試期間避免實際寄信');
+  setSetting_('activityEnabled', 'TRUE', '取消遞補自動測試期間暫時啟用活動流程');
   try {
     testCancellationFormAutomation_(results);
   } catch (error) {
@@ -99,6 +104,7 @@ function runCancellationPromotionTestAndRestore() {
     cleanupAutomatedTestArtifacts_();
     cleanupCancellationFormAutomationTestArtifacts_();
     setSetting_('emailTestMode', originalEmailTestMode, '已還原取消遞補自動測試前設定');
+    setSetting_('activityEnabled', originalActivityEnabled, '已還原取消遞補自動測試前設定');
   }
   writeAutomatedTestLog_('取消遞補自動測試', results);
   const failed = results.filter(function(row) { return row[0] === 'FAIL'; }).length;
@@ -147,7 +153,7 @@ function testAdmissionCancellationPromotion_(results) {
   }
   results.push(['PASS', '\u6b63\u5099\u53d6\u5206\u914d', '\u6b63\u53d61\u540d\uff0c\u5099\u53d62\u540d']);
 
-  const cancelResult = cancelRegistration(testSheetName, '\u6e2c\u8a66\u5b78\u751f\u4e00', '00001', '\u81ea\u52d5\u6e2c\u8a66\u53d6\u6d88');
+  const cancelResult = cancelRegistration(testSheetName, '\u6e2c\u8a66\u5b78\u751f\u4e00', '50001', '\u81ea\u52d5\u6e2c\u8a66\u53d6\u6d88');
   if (!cancelResult.ok) throw new Error('\u53d6\u6d88\u6d41\u7a0b\u5931\u6557\uff1a' + cancelResult.result);
 
   const promotedStatus = normalizeStatus(campSheet.getRange(3, statusCol).getValue());
