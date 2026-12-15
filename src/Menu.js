@@ -14,6 +14,7 @@ function onOpen() {
     .addItem('⑤-2 建立取消/遞補確認表單', 'createManagementForms')
     .addItem('⑤-3 整理/隱藏表單回應分頁', 'renameManagementFormResponseSheets')
     .addItem('⑤-4 啟用取消/遞補自動處理', 'setupManagementFormSubmitTriggers')
+    .addItem('開啟測試發信模式', 'enableEmailTestMode')
     .addItem('⑥-0 關閉測試發信模式', 'disableEmailTestMode')
     .addItem('⑥-1 產生錄取通知測試發送區', 'generateAdmissionMailReview')
     .addItem('⑥-2 寄送錄取通知測試信', 'sendAdmissionMailReviewTests')

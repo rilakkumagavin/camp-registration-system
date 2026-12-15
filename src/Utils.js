@@ -234,3 +234,16 @@ function markFormRowHandled(sheet, rowIndex, result) {
   sheet.getRange(rowIndex, processedCol).setValue(result === '已處理' ? '已處理' : '');
   sheet.getRange(rowIndex, resultCol).setValue(result || '已處理');
 }
+
+// 從選單執行時跳出對話框；從 Apps Script 編輯器直接執行時沒有試算表介面，
+// getUi() 會拋出錯誤，改用試算表右下角提示並寫入執行紀錄，避免整個流程最後報錯。
+function notifyUser_(title, message) {
+  try {
+    SpreadsheetApp.getUi().alert(title, message, SpreadsheetApp.getUi().ButtonSet.OK);
+  } catch (error) {
+    Logger.log(title + '\n' + message);
+    try {
+      SpreadsheetApp.getActive().toast(String(message).slice(0, 200), title, 15);
+    } catch (ignored) {}
+  }
+}

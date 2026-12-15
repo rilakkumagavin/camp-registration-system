@@ -3,7 +3,7 @@ function setupSystemSheets() {
   const existing = readSettingsMap_();
   const rowsToAppend = [];
   REQUIRED_SETTINGS.forEach(function(row) {
-    if (!existing[row[0]]) rowsToAppend.push(row);
+    if (!Object.prototype.hasOwnProperty.call(existing, row[0])) rowsToAppend.push(row);
   });
   appendRows(settingsSheet, rowsToAppend);
   getOrCreateSheet(SHEET_NAMES.SUMMARY, SUMMARY_HEADERS);

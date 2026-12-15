@@ -10,7 +10,7 @@ function createManagementForms() {
   writeFormLinksSheet_(cancelForm, confirmForm);
   renameManagementFormResponseSheets();
 
-  SpreadsheetApp.getUi().alert(
+  notifyUser_(
     '\u8868\u55ae\u5df2\u5efa\u7acb',
     [
       '\u53d6\u6d88\u5831\u540d\u8868\u55ae\uff1a',
@@ -20,8 +20,7 @@ function createManagementForms() {
       confirmForm.getPublishedUrl(),
       '',
       '\u5df2\u5efa\u7acb\u300c\u8868\u55ae\u9023\u7d50\u300d\u5de5\u4f5c\u8868\uff0c\u4e26\u5beb\u5165\u7cfb\u7d71\u8a2d\u5b9a\u3002'
-    ].join('\n'),
-    SpreadsheetApp.getUi().ButtonSet.OK
+    ].join('\n')
   );
 
   return {
@@ -70,32 +69,21 @@ function setFormDestinationAndRename_(form, ss, targetSheetName, kind) {
     beforeIds[sheet.getSheetId()] = true;
   });
   form.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());
-  SpreadsheetApp.flush();
-  Utilities.sleep(1000);
-  const responseSheet = findNewFormResponseSheet_(beforeIds) || findLatestUnclaimedFormResponseSheet_();
-  if (responseSheet) {
+  for (let attempt = 0; attempt < 6; attempt++) {
+    SpreadsheetApp.flush();
+    Utilities.sleep(1000);
+    const responseSheet = ss.getSheets().find(function(sheet) {
+      if (beforeIds[sheet.getSheetId()]) return false;
+      const url = sheet.getFormUrl();
+      return url && (url === form.getEditUrl() || url === form.getPublishedUrl() ||
+        url.split('/').indexOf(form.getId()) !== -1);
+    });
+    if (!responseSheet) continue;
     renameSheetPreservingExisting_(responseSheet, targetSheetName);
     ensureManagementResponseColumns_(responseSheet, kind);
+    return;
   }
-}
-
-function findNewFormResponseSheet_(beforeIds) {
-  const sheets = getSs().getSheets();
-  for (let i = sheets.length - 1; i >= 0; i--) {
-    if (!beforeIds[sheets[i].getSheetId()]) return sheets[i];
-  }
-  return null;
-}
-
-function findLatestUnclaimedFormResponseSheet_() {
-  const sheets = getSs().getSheets();
-  for (let i = sheets.length - 1; i >= 0; i--) {
-    const name = normalizeResponseText_(sheets[i].getName());
-    if (/^(\u8868\u55ae\u56de\u8986|\u8868\u55ae\u56de\u61c9|FormResponses|Form_Responses)/i.test(name)) {
-      return sheets[i];
-    }
-  }
-  return null;
+  throw new Error('尚未辨識新表單回應頁，已停止改名。請確認表單連結後執行⑤-3。');
 }
 
 function addCampListItem_(form, title) {
@@ -124,7 +112,7 @@ function writeFormLinksSheet_(cancelForm, confirmForm) {
 function setSetting_(key, value, note) {
   const sheet = getOrCreateSheet(SHEET_NAMES.SETTINGS, ['\u8a2d\u5b9a\u9375', '\u8a2d\u5b9a\u503c', '\u8aaa\u660e']);
   const values = sheet.getDataRange().getValues();
-  for (let i = 1; i < values.length; i++) {
+  for (let i = values.length - 1; i >= 1; i--) {
     if (String(values[i][0] || '').trim() === key) {
       sheet.getRange(i + 1, 2).setValue(value);
       if (note) sheet.getRange(i + 1, 3).setValue(note);

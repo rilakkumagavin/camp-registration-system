@@ -32,8 +32,8 @@ function buildAdmissionMailReviewRows_(notificationType) {
       const status = normalizeStatus(rows[i][statusCol - 1]);
       const noticeStatus = String(rows[i][noticeCol - 1] || '').trim();
       if (noticeStatus === '已通知') continue;
-      const type = targetType || getNotificationTypeByStatus_(status);
-      if (!type) continue;
+      const type = getNotificationTypeByStatus_(status);
+      if (!type || (targetType && targetType !== type)) continue;
       const studentName = rows[i][nameCol - 1];
       const email = String(rows[i][emailCol - 1] || '').trim();
       const course = getCourseBySheetName_(sheet.getName()) || {sheetName: sheet.getName(), courseName: sheet.getName(), date: '', location: '', classroom: ''};
@@ -80,7 +80,7 @@ function sendAdmissionMailReviewTests() {
       '--- 正式信件內容如下 ---',
       row[indexes.body - 1]
     ].join('\n');
-    const result = sendEmailViaConfiguredSender_(testRecipient, subject, body);
+    const result = sendEmailViaConfiguredSender_(testRecipient, subject, body, true);
     sheet.getRange(index + 2, indexes.testStatus).setValue(result.ok ? '已寄測試' : '測試失敗：' + result.error);
     sent++;
   });
@@ -116,7 +116,7 @@ function sendAdmissionMailReviewOfficial() {
     const campSheetName = row[indexes.campSheetName - 1];
     const rowIndex = Number(row[indexes.rowIndex - 1]);
     // 產生測試發送區後若學生狀態已改變（例如家長取消、遞補），不可再寄出舊內容
-    const statusChange = getAdmissionStatusChange_(campSheetName, rowIndex, email, indexes.admissionStatus ? row[indexes.admissionStatus - 1] : '');
+    const statusChange = getAdmissionStatusChange_(campSheetName, rowIndex, email, row[indexes.admissionStatus - 1], row[indexes.notificationType - 1], row[indexes.studentName - 1]);
     if (statusChange) {
       sheet.getRange(index + 2, indexes.officialStatus).setValue('未寄出：' + statusChange + '，請重新產生測試發送區');
       appendMailLog({sentAt: new Date(), campName: campSheetName, studentName: row[indexes.studentName - 1], email: email, type: row[indexes.notificationType - 1], status: '略過', error: statusChange});
@@ -154,7 +154,7 @@ function getMailReviewIndexes_(headers) {
   };
 }
 
-function getAdmissionStatusChange_(campSheetName, rowIndex, email, reviewStatus) {
+function getAdmissionStatusChange_(campSheetName, rowIndex, email, reviewStatus, reviewType, reviewName) {
   const campSheet = getSs().getSheetByName(campSheetName);
   if (!campSheet || !rowIndex || rowIndex < 2 || rowIndex > campSheet.getLastRow()) return '找不到原報名資料列';
   const headers = getHeaders(campSheet);
@@ -162,8 +162,11 @@ function getAdmissionStatusChange_(campSheetName, rowIndex, email, reviewStatus)
   const emailCol = getColumnIndexByAliases(headers, HEADER_ALIASES.email);
   const statusCol = getColumnIndexByAliases(headers, HEADER_ALIASES.status);
   if (emailCol && String(row[emailCol - 1] || '').trim() !== String(email || '').trim()) return '資料列已變動';
-  if (!statusCol || !reviewStatus) return '';
+  const nameCol = getColumnIndexByAliases(headers, HEADER_ALIASES.studentName);
+  if (!statusCol || !reviewStatus || !emailCol || !nameCol || !reviewName || !reviewType) return '缺少核對資料';
+  if (String(row[nameCol - 1]).trim() !== String(reviewName).trim()) return '學生已變動';
   const current = normalizeStatus(row[statusCol - 1]);
+  if (reviewType !== getNotificationTypeByStatus_(current)) return '通知類型與目前狀態不符';
   if (current !== normalizeStatus(reviewStatus)) return '目前狀態為「' + current + '」';
   return '';
 }
@@ -175,8 +178,9 @@ function markAdmissionNoticeSent_(campSheetName, rowIndex) {
   campSheet.getRange(rowIndex, noticeCol).setValue('已通知');
 }
 
-function sendEmailViaConfiguredSender_(to, subject, body) {
+function sendEmailViaConfiguredSender_(to, subject, body, isPreview) {
   requireActivityEnabled_();
+  if (!isPreview && isEmailTestMode_()) return {ok: false, error: '測試模式禁止正式寄信'};
   const senderAlias = String(getSetting('senderEmailAlias', '') || '').trim();
   const options = {
     name: getSetting('organizerName'),
@@ -212,6 +216,7 @@ function sendOneEmail_(campSheetName, rowIndex, notificationType) {
   const nameCol = getColumnIndexByAliases(headers, HEADER_ALIASES.studentName);
   const emailCol = getColumnIndexByAliases(headers, HEADER_ALIASES.email);
   const statusCol = getColumnIndexByAliases(headers, HEADER_ALIASES.status);
+  if (notificationType === '正取通知' && (!statusCol || normalizeStatus(row[statusCol - 1]) !== STATUS.ACCEPTED)) return false;
   const shouldMarkAdmissionNotice = notificationType !== '報到通知';
   const noticeCol = shouldMarkAdmissionNotice ? ensureColumn(sheet, '通知狀態') : 0;
   const studentName = nameCol ? row[nameCol - 1] : '';

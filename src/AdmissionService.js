@@ -70,7 +70,9 @@ function assignAdmissionStatusForSheet_(sheet, course) {
       return [STATUS.REJECTED];
     }
     activeIndex++;
-    if (activeIndex <= course.acceptedQuota) return [STATUS.ACCEPTED];
+    if (activeIndex <= course.acceptedQuota) {
+      return [current === STATUS.PROMOTED || row[headers.indexOf('遞補來源')] ? STATUS.PROMOTED : STATUS.ACCEPTED];
+    }
     return [STATUS.WAITLIST];
   });
   range.setValues(sortedRows);

@@ -5,9 +5,11 @@ function renameManagementFormResponseSheets() {
     confirm: '\u905e\u88dc\u78ba\u8a8d\u8868\u55ae\u56de\u61c9'
   };
   const result = {cancel: '', confirm: ''};
+  const camps = new Set(getCourseRecords_().map(function(course) { return course.sheetName; }));
   const active = {cancel: false, confirm: false};
 
   ss.getSheets().forEach(function(sheet) {
+    if (camps.has(sheet.getName()) || sheet.getName() === SHEET_NAMES.CANCEL_LOG) return;
     if (isArchivedManagementResponseSheet_(sheet)) {
       hideSheetIfPossible_(sheet);
       return;
@@ -76,7 +78,9 @@ function renameSheetPreservingExisting_(sheet, targetName) {
   const ss = getSs();
   const existing = ss.getSheetByName(targetName);
   if (existing && existing.getSheetId() !== sheet.getSheetId()) {
-    archiveManagementResponseSheet_(existing, detectManagementResponseSheetKind_(existing) || '');
+    const kind = detectManagementResponseSheetKind_(existing);
+    if (!kind || getCourseBySheetName_(targetName)) throw new Error('工作表名稱衝突：' + targetName);
+    archiveManagementResponseSheet_(existing, kind);
   }
   sheet.setName(targetName);
 }
@@ -102,9 +106,7 @@ function uniqueResponseArchiveName_(prefix) {
 
 function isArchivedManagementResponseSheet_(sheet) {
   const name = sheet.getName();
-  return name.indexOf('\u820a') !== -1 ||
-    name.indexOf('_old_') !== -1 ||
-    name.indexOf('_OLD_') !== -1;
+  return /^舊(取消報名|遞補確認)表單回應_/.test(name);
 }
 
 function hideSheetIfPossible_(sheet) {

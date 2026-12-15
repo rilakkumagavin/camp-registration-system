@@ -73,6 +73,7 @@ function runAutomatedSystemTest() {
     results.push(['FAIL', '取消表單自動遞補', error.stack || error.message]);
   } finally {
     cleanupAutomatedTestArtifacts_();
+    cleanupCancellationFormAutomationTestArtifacts_();
     setSetting_('emailTestMode', originalEmailTestMode, '\u5df2\u9084\u539f\u81ea\u52d5\u6e2c\u8a66\u524d\u8a2d\u5b9a');
     setSetting_('activityEnabled', originalActivityEnabled, '\u5df2\u9084\u539f\u81ea\u52d5\u6e2c\u8a66\u524d\u8a2d\u5b9a');
   }
@@ -86,7 +87,8 @@ function runAutomatedSystemTest() {
 
   writeAutomatedTestLog_('\u81ea\u52d5\u6e2c\u8a66', results);
   const failed = results.filter(function(row) { return row[0] === 'FAIL'; }).length;
-  SpreadsheetApp.getActive().toast('\u81ea\u52d5\u6e2c\u8a66\u5b8c\u6210\uff1a' + (results.length - failed) + ' \u901a\u904e / ' + failed + ' \u5931\u6557');
+  const warnings = results.filter(function(row) { return row[0] === 'WARN'; }).length;
+  SpreadsheetApp.getActive().toast('自動測試完成：' + (results.length - failed - warnings) + ' 通過 / ' + warnings + ' 提醒 / ' + failed + ' 失敗');
   return results;
 }
 
@@ -153,7 +155,7 @@ function testAdmissionCancellationPromotion_(results) {
   }
   results.push(['PASS', '\u6b63\u5099\u53d6\u5206\u914d', '\u6b63\u53d61\u540d\uff0c\u5099\u53d62\u540d']);
 
-  const cancelResult = cancelRegistration(testSheetName, '\u6e2c\u8a66\u5b78\u751f\u4e00', '50001', '\u81ea\u52d5\u6e2c\u8a66\u53d6\u6d88');
+  const cancelResult = cancelRegistration(testSheetName, '\u6e2c\u8a66\u5b78\u751f\u4e00', getIdLast5(campSheet.getRange(2, getColumnIndexByAliases(getHeaders(campSheet), HEADER_ALIASES.idNumber)).getValue()), '\u81ea\u52d5\u6e2c\u8a66\u53d6\u6d88');
   if (!cancelResult.ok) throw new Error('\u53d6\u6d88\u6d41\u7a0b\u5931\u6557\uff1a' + cancelResult.result);
 
   const promotedStatus = normalizeStatus(campSheet.getRange(3, statusCol).getValue());

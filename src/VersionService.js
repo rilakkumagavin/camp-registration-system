@@ -26,5 +26,5 @@ function assertProjectVersion(expectedVersion) {
 }
 
 function showProjectVersion() {
-  SpreadsheetApp.getUi().alert('營隊報名管理系統版本', getVersionText(), SpreadsheetApp.getUi().ButtonSet.OK);
+  notifyUser_('營隊報名管理系統版本', getVersionText());
 }
